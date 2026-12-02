@@ -26,7 +26,8 @@ parser = argparse.ArgumentParser(description='Script for simulating introgressio
 # Define required and optional arguments
 parser.add_argument('-j', '--JOBname', type=str, metavar='', required=True, help='Unique job name for this run of this script. Avoid including spaces or special characters ("_" is ok)') 
 parser.add_argument('-s', '--Seq_len', type=int, metavar='', required=False, default=10000000, help='Specify an interger to set length of total simulateed alignment (default = 10000000')
-parser.add_argument('-p', '--Prop_int', type=float, metavar='', required=False, default=0.2, help='Specify the proportion of genome to be introgressed with each introgression event (default = 0.2)')
+parser.add_argument('-p32', '--Prop_int32', type=float, metavar='', required=False, default=0.2, help='Specify the proportion of genome to be introgressed from Pop3 to Pop2 (default = 0.2)')
+parser.add_argument('-p23', '--Prop_int23', type=float, metavar='', required=False, default=0.2, help='Specify the proportion of genome to be introgressed from Pop2 to Pop3 (default = 0.2)')
 parser.add_argument('-m', '--Mut_rate', type=float, metavar='', required=False, default=0.0000005, help='Specify the mutation rate (default = 0.000001)')
 parser.add_argument('-r', '--Recomb_rate', type=float, metavar='', required=False,default=0.0000000005, help='Specify the recomb rate (default =.000000001)')
 parser.add_argument('-n', '--Ne', type=int, metavar='', required=False, default=10000, help='Specify the effective pop size (Ne) (default = 10000)')
@@ -45,7 +46,8 @@ args = parser.parse_args()
 # Assign parsed arguments to variables
 JOBname=args.JOBname
 Seq_len=args.Seq_len
-Prop_int=args.Prop_int
+Prop_int32=args.Prop_int32
+Prop_int23=args.Prop_int23
 Mut_rate=args.Mut_rate
 Recomb_rate=args.Recomb_rate
 Ne=args.Ne
@@ -79,13 +81,13 @@ for t_name in taxa_names:
 # Define introgression events (bidirectional migration between Pop2 and Pop3)
 introgression_events = []
 
-# Add mass migration event: Pop2 -> Pop3
-demography.add_mass_migration(time=t_int, source="Pop2", dest="Pop3", proportion=Prop_int)
-introgression_events.append({"time": t_int, "source": "Pop2", "dest": "Pop3", "proportion": Prop_int})
+# Add introgression event: Pop3 -> Pop2 (note that the direction is reversed because these are coalescent events)
+demography.add_mass_migration(time=t_int, source="Pop2", dest="Pop3", proportion=Prop_int32)
+introgression_events.append({"time": t_int, "source": "Pop2", "dest": "Pop3", "proportion": Prop_int32})
 
-# Add mass migration event: Pop3 -> Pop2
-demography.add_mass_migration(time=t_int, source="Pop3", dest="Pop2", proportion=Prop_int)
-introgression_events.append({"time": t_int, "source": "Pop3", "dest": "Pop2", "proportion": Prop_int})
+# Add introgression event: Pop2 -> Pop3 (note that the direction is reversed because these are coalescent events)
+demography.add_mass_migration(time=t_int, source="Pop3", dest="Pop2", proportion=Prop_int23)
+introgression_events.append({"time": t_int, "source": "Pop3", "dest": "Pop2", "proportion": Prop_int23})
 
 # Define speciation events by adding mass migrations to merge populations
 demography.add_mass_migration(time=t_sp12, source="Pop2", dest="Pop1", proportion=1)
@@ -231,11 +233,11 @@ quant_log_file = "Sim_stats_log.tsv"
 if not os.path.isfile(quant_log_file):
      print("Creating Sim_stats_log.tsv...\n")
      with open(quant_log_file, "a") as f:
-          f.write("JOBname\tSeq_len\tProp_int\tMut_rate\tRecomb_rate\tnum_tracts\taverage_length\ttotal_divergence\tnum_int_tracts\taverage_int_tract_length\ttotal_introgressed_length\tnum_diagnostic_mutations\n")
+          f.write("JOBname\tSeq_len\tProp_int32\tProp_int23\tMut_rate\tRecomb_rate\tnum_tracts\taverage_length\ttotal_divergence\tnum_int_tracts\taverage_int_tract_length\ttotal_introgressed_length\tnum_diagnostic_mutations\n")
 
 print("Adding to Sim_stats_log.tsv...\n")
 with open (quant_log_file, "a") as f:
-     f.write(f"{JOBname}\t{Seq_len}\t{Prop_int}\t{Mut_rate}\t{Recomb_rate}\t{num_tracts}\t{average_length}\t{total_divergence}\t{num_int_tracts}\t{average_int_tract_length}\t{total_introgressed_length}\t{num_diagnostic_mutations}\n")
+     f.write(f"{JOBname}\t{Seq_len}\t{Prop_int32}\t{Prop_int23}\t{Mut_rate}\t{Recomb_rate}\t{num_tracts}\t{average_length}\t{total_divergence}\t{num_int_tracts}\t{average_int_tract_length}\t{total_introgressed_length}\t{num_diagnostic_mutations}\n")
 
 
 ##################################
@@ -329,10 +331,12 @@ migrating_pop2_to_pop3 = get_migrating_tracts(ts, "Pop3")
 # Get the reciprocal introgression (overlapping) tracts
 recip_introgression = find_overlap_intervals(migrating_pop3_to_pop2, migrating_pop2_to_pop3)
 
+'''
 # Verify that all types of introgression are present; exit if any type is missing
 if len(migrating_pop3_to_pop2) == 0 or len(migrating_pop2_to_pop3) == 0 or len(recip_introgression) == 0:
     print("Error: Not all types of introgression (pop3 to pop2, pop2 to pop3, reciprocal) exist. Revise parameters. Quitting...")
     sys.exit()
+'''
 
 print("Creating a dataframe with simulation info...\n")
 

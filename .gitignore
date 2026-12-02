@@ -1,0 +1,9 @@
+*/
+*.out
+*.err
+*.yml
+*.tsv
+*.csv
+__pycache__/
+*.pyc
+.DS_Store
