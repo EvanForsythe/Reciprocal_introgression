@@ -28,8 +28,8 @@ parser.add_argument('-j', '--JOBname', type=str, metavar='', required=True, help
 parser.add_argument('-s', '--Seq_len', type=int, metavar='', required=False, default=10000000, help='Specify an interger to set length of total simulateed alignment (default = 10000000')
 parser.add_argument('-p32', '--Prop_int32', type=float, metavar='', required=False, default=0.2, help='Specify the proportion of genome to be introgressed from Pop3 to Pop2 (default = 0.2)')
 parser.add_argument('-p23', '--Prop_int23', type=float, metavar='', required=False, default=0.2, help='Specify the proportion of genome to be introgressed from Pop2 to Pop3 (default = 0.2)')
-parser.add_argument('-m', '--Mut_rate', type=float, metavar='', required=False, default=0.0000005, help='Specify the mutation rate (default = 0.000001)')
-parser.add_argument('-r', '--Recomb_rate', type=float, metavar='', required=False,default=0.0000000005, help='Specify the recomb rate (default =.000000001)')
+parser.add_argument('-m', '--Mut_rate', type=float, metavar='', required=False, default=0.0000005, help='Specify the mutation rate (default = 0.0000005)')
+parser.add_argument('-r', '--Recomb_rate', type=float, metavar='', required=False,default=0.0000000005, help='Specify the recomb rate (default = 0.0000000005)')
 parser.add_argument('-n', '--Ne', type=int, metavar='', required=False, default=10000, help='Specify the effective pop size (Ne) (default = 10000)')
 
 # Define timing of events (in years ago) for introgression and speciation events
